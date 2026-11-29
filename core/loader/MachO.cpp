@@ -17,6 +17,13 @@
 
 namespace b32 {
 
+bool Image::contains(GuestAddr addr) const {
+    if (addr < base || addr >= end) return false;
+    for (const Section &s : sections)
+        if (addr >= s.addr && addr - s.addr < s.size) return true;
+    return false;
+}
+
 const Section *Image::section(const char *segment, const char *name) const {
     for (const auto &s : sections)
         if (s.segment == segment && s.name == name) return &s;
