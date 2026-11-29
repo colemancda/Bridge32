@@ -388,6 +388,16 @@ void Runtime::load(const std::string &path) {
         mem_->write<uint32_t>(image_.dyldSection + 4, thunks_->stubFor("__dyld_func_lookup"));
     }
     bridge_->setupImage(image_);
+#if defined(B32_GUEST_PPC)
+    // GCC's Objective-C for PowerPC (10.4 and later) sends messages with `bla 0xfffeff00`: objc_msgSend at a
+    // fixed address in the runtime's own page, near the top of the address space. A jump there reaches ours.
+    //     lis r11, target@h;  ori r11, r11, target@l;  mtctr r11;  bctr
+    constexpr GuestAddr kRuntimePageMsgSend = 0xfffeff00;
+    mem_->map(kRuntimePageMsgSend & ~(GuestMemory::kPageSize - 1), GuestMemory::kPageSize);
+    GuestAddr msgSend = resolve("_objc_msgSend");
+    const uint32_t jump[4] = {0x3D600000u | (msgSend >> 16), 0x616B0000u | (msgSend & 0xFFFF), 0x7D6903A6, 0x4E800420};
+    for (uint32_t i = 0; i < 4; i++) mem_->write<uint32_t>(kRuntimePageMsgSend + i * 4, jump[i]);
+#endif
 #if defined(B32_GUEST_MAC)
     // An executable built for the garbage collector (image info flags: 2 supports it, 4 requires it) ran
     // with it: see Bridge::setCollecting.
