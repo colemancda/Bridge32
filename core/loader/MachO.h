@@ -45,6 +45,9 @@ struct Image {
     std::unordered_map<std::string, GuestAddr> exports;
 
     const Section *section(const char *segment, const char *name) const;
+    // Whether an address is in one of the image's sections. A split-segment image's base-to-end range also
+    // spans the 256 MB between its read-only and writable segments, where other libraries are.
+    bool contains(GuestAddr addr) const;
 };
 
 class MachOLoader {
