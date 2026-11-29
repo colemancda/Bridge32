@@ -1644,7 +1644,9 @@ void Bridge::toGuestValue(const Type &t, const uint8_t *h, uint8_t *g) {
     case '*': case '^': case '?': {
         void *p = load<void *>(h);
         auto *bytes = static_cast<uint8_t *>(p);
-        if (!p)
+        // A zone goes over as NULL, the default zone: zones have long been ignored (allocWithZone: takes any as
+        // the default), and a guest method that takes one (an allocWithZone: override) only passes it on.
+        if (!p || (t.code == '^' && t.pointee && t.pointee->isStruct() && t.pointee->name == "_NSZone"))
             gstore<uint32_t>(g, 0);
         else if (bytes >= mem.base() && bytes < mem.base() + GuestMemory::kSize)
             gstore<uint32_t>(g, mem.guestAddrOf(p));
