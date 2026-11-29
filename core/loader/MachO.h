@@ -63,6 +63,15 @@ public:
     // end of the last), read without loading it.
     static uint32_t span(const std::string &path);
 
+    // A dylib's segments (address and size, as linked), and whether it was built with split segments
+    // (MH_SPLIT_SEGS): Mac OS X 10.4's system and developer libraries, linked at fixed addresses in the
+    // shared region with their writable segments 256 MB above the rest.
+    struct Segment {
+        GuestAddr addr;
+        uint32_t size;
+    };
+    static std::vector<Segment> segments(const std::string &path, bool *splitSegments);
+
     // Called with the image's linked libraries after its load commands are
     // read and before anything is bound, with the image's run-path search
     // paths and its own path (what @loader_path is relative to).
