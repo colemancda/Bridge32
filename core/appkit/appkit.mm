@@ -227,6 +227,7 @@ B32_THUNK(_NSRectFillUsingOperation) {
     NSRectFillUsingOperation(r, NSCompositingOperation(c.args.u32()));
 }
 B32_THUNK(_NSFrameRect) { NSFrameRect(rectArg(c)); }
+B32_THUNK(_NSDrawWindowBackground) { NSDrawWindowBackground(rectArg(c)); }
 B32_THUNK(_NSFrameRectWithWidth) {
     NSRect r = rectArg(c);
     NSFrameRectWithWidth(r, c.args.f32());
