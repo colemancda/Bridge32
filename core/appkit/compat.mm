@@ -154,3 +154,26 @@ void viewControllerLoadView(NSViewController *self, SEL _cmd) {
     return true;
 }();
 }  // namespace
+
+// Apps of the time named their document types by CFBundleTypeName ("Xcode Project File") when they asked
+// for a document class (Xcode 2's -makeDocumentWithContentsOfFile:ofType:). A type that lists
+// LSItemContentTypes is known to today's AppKit by those UTIs alone, so it finds no class for the old name.
+// One it can't find is looked up by name in the app's CFBundleDocumentTypes.
+namespace {
+Class (*hostDocumentClassForType)(id, SEL, NSString *);
+Class documentClassForType(id self, SEL _cmd, NSString *typeName) {
+    if (Class cls = hostDocumentClassForType(self, _cmd, typeName)) return cls;
+    for (NSDictionary *type in [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleDocumentTypes"]) {
+        if (![type isKindOfClass:[NSDictionary class]] || ![type[@"CFBundleTypeName"] isEqual:typeName]) continue;
+        if (NSString *name = type[@"NSDocumentClass"]) return NSClassFromString(name);
+    }
+    return Nil;
+}
+[[maybe_unused]] const bool documentTypesFoundByName = [] {
+    if (Method m = class_getInstanceMethod([NSDocumentController class], @selector(documentClassForType:))) {
+        hostDocumentClassForType = reinterpret_cast<Class (*)(id, SEL, NSString *)>(method_getImplementation(m));
+        method_setImplementation(m, reinterpret_cast<IMP>(documentClassForType));
+    }
+    return true;
+}();
+}  // namespace

@@ -168,7 +168,7 @@ std::string Bridge::guestBundlePath(Class c) {
     // The app's own classes are the main bundle's, which the host already answers.
     for (size_t i = 1; i < rt_.imageCount(); i++) {
         const Image &image = rt_.imageAt(i);
-        if (addr >= image.base && addr < image.end) return bundleDirectoryOf(image.path);
+        if (image.contains(addr)) return bundleDirectoryOf(image.path);
     }
     return {};
 }
