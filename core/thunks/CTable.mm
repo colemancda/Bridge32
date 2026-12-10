@@ -96,7 +96,6 @@ void cThunk(Call &c) {
     Value values[16];
     void *slots[16];
     std::vector<const char *> strings;  // for 'S'
-    uint32_t firstArg = c.cpu.arg(0);
     for (size_t k = 0; k < p.args.size(); k++) {
         Value &v = values[k];
         // Floating-point arguments go through Args, which knows where the
@@ -195,7 +194,8 @@ void cThunk(Call &c) {
             c.ret(0);
             break;
         }
-        std::string key = std::string(c.name) + "#" + std::to_string(firstArg);
+        // By content: an object's address is reused once it is freed, and its string can differ.
+        std::string key = std::string(c.name) + "#" + s;
         auto it = strings.find(key);
         if (it == strings.end()) it = strings.emplace(key, c.rt.bridge().guestCString(s, nil)).first;
         c.ret(it->second);
