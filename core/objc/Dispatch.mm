@@ -198,7 +198,10 @@ HostCall &hostCall(const std::string &types, const char *selName, const std::str
     // Selectors that take or return long long or int64_t (encodeInt64:forKey:):
     // the only 'q's that stay 64-bit until the signature database exists.
     bool wide = std::strstr(selName, "LongLong") != nullptr || std::strstr(selName, "Int64") != nullptr;
-    std::string key = (wide ? "W" : "N") + types;
+    // Methods that answer a CF object as a plain pointer (NSFont's -ctFontRef: a CTFontRef as const void *).
+    bool cfPointer = false;
+    for (const char *name : {"ctFontRef", "_ctFontRef"}) cfPointer = cfPointer || std::strcmp(selName, name) == 0;
+    std::string key = (wide ? "W" : "N") + std::string(cfPointer ? "C" : "") + types;
     // Which doubles are CGFloats depends on the guest's encoding, or else the selector.
     if (types.find('d') != std::string::npos) key += guestTypes ? "|" + *guestTypes : std::string("/") + selName;
     std::lock_guard guard(lock);
@@ -216,7 +219,7 @@ HostCall &hostCall(const std::string &types, const char *selName, const std::str
         markWide(a);
         a.code = isCFRef(a) ? '@' : a.code;
     }
-    if (isCFRef(call->sig.ret)) call->sig.ret.code = '@';
+    if (isCFRef(call->sig.ret) || (cfPointer && call->sig.ret.code == '^')) call->sig.ret.code = '@';
     for (const auto &a : call->sig.args) call->argTypes.push_back(ffiType(a));
     if (ffi_prep_cif(&call->cif, FFI_DEFAULT_ABI, unsigned(call->argTypes.size()), ffiType(call->sig.ret),
                      call->argTypes.data()) != FFI_OK)
