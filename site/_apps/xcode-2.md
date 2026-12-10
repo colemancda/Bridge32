@@ -26,6 +26,17 @@ reports:
     screenshots:
       - url: https://github.com/user-attachments/assets/0e4ef974-57d5-48a4-8e54-5991a6e9328a
         caption: Hello2's project window, reopened
+  - date: 2026-12-10
+    bridge32: "b62ab1b3"
+    pr: 30
+    guest: i386
+    app_version: "2.5"
+    level: 3
+    source: pr
+    notes: Opens a source file into its editor, passed at launch, with the file and symbol bars. Opening one by clicking in the project window and building aren't checked.
+    screenshots:
+      - url: https://github.com/user-attachments/assets/bca87ebe-55a6-4e75-9a34-c95c878e7c86
+        caption: main.m in the editor
 ---
 
 Xcode 2.5 (8M2558) is on the Xcode Tools disc image. Wrap its `Xcode.app` from `DeveloperTools.pkg`
